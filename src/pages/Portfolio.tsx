@@ -10,7 +10,6 @@ import {
   Sun,
   Moon,
   ArrowRight,
-  User,
   Layers,
   FolderKanban,
   Briefcase,
@@ -80,19 +79,17 @@ function ThemeToggleButton({
 }
 
 const SECTION_IDS = [
-  "about",
-  "craft",
-  "work",
   "experience",
+  "work",
+  "craft",
   "education",
   "contact",
 ] as const;
 
 const MOBILE_NAV = [
-  { id: "about", label: "About", Icon: User },
-  { id: "craft", label: "Craft", Icon: Layers },
-  { id: "work", label: "Project", Icon: FolderKanban },
   { id: "experience", label: "Exp", Icon: Briefcase },
+  { id: "work", label: "Work", Icon: FolderKanban },
+  { id: "craft", label: "Design", Icon: Layers },
   { id: "education", label: "Edu", Icon: GraduationCap },
   { id: "contact", label: "Contact", Icon: Mail },
 ] as const;
@@ -123,10 +120,9 @@ const smoothScrollTo = (id: string) => {
 
 const label = (id: string) =>
   ({
-    about: "About",
-    craft: "Craft",
-    work: "Project",
     experience: "Experience",
+    work: "Work",
+    craft: "Design",
     education: "Education",
     contact: "Contact",
   })[id] ?? id;
@@ -134,8 +130,8 @@ const label = (id: string) =>
 function ResumeButton({ className }: { className: string }) {
   return (
     <a
-      href="/Mohamed_Ali_Trabelsi_Resume.pdf?v=nov9"
-      download="Mohamed_Ali_Trabelsi.pdf"
+      href="/Mohamed_Ali_Trabelsi_CV_AI_Backend.pdf?v=nov28"
+      download="Mohamed_Ali_Trabelsi_CV_AI_Backend.pdf"
       className={className}
     >
       <Download size={18} /> Resume
@@ -169,7 +165,11 @@ function ProjectCard({
           <img
             src={project.image}
             alt=""
-            className="h-full w-full object-cover object-center"
+            className={
+              project.imageFit === "contain"
+                ? "h-full w-full object-contain object-center"
+                : "h-full w-full object-cover object-center"
+            }
           />
         </div>
       )}
@@ -239,23 +239,60 @@ function ProjectCard({
   );
 }
 
-function FlowBox({
+function usePrefersReducedMotion() {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReduced(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+  return reduced;
+}
+
+function useActiveStep(length: number) {
+  const reduced = usePrefersReducedMotion();
+  const [active, setActive] = useState(0);
+  useEffect(() => {
+    if (reduced || length < 2) return;
+    const id = window.setInterval(() => {
+      setActive((current) => (current + 1) % length);
+    }, 1600);
+    return () => window.clearInterval(id);
+  }, [reduced, length]);
+  return reduced ? -1 : active;
+}
+
+function FlowStep({
   kicker,
   title,
-  accent = false,
+  active,
+  wide = false,
 }: {
   kicker: string;
   title: string;
-  accent?: boolean;
+  active: boolean;
+  wide?: boolean;
 }) {
   return (
     <div
-      className={`rounded-xl border px-3 py-3 text-center min-w-0 ${
-        accent
-          ? "border-mint/40 bg-mint/10"
+      className={`relative min-w-0 rounded-xl border px-3 py-3 text-center transition-colors duration-500 ${
+        wide ? "col-span-2 md:col-span-1" : ""
+      } ${
+        active
+          ? "border-mint/70 bg-mint/15 shadow-[0_0_22px_rgba(110,231,183,0.16)]"
           : "border-line bg-raised"
       }`}
     >
+      {active && (
+        <motion.span
+          aria-hidden
+          className="absolute left-1/2 top-0 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-mint"
+          animate={{ opacity: [0.35, 1, 0.35], scale: [0.85, 1.35, 0.85] }}
+          transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+        />
+      )}
       <div className="text-[10px] uppercase tracking-[0.16em] text-mist">
         {kicker}
       </div>
@@ -266,43 +303,76 @@ function FlowBox({
   );
 }
 
+function FlowLane({
+  kicker,
+  summary,
+  steps,
+}: {
+  kicker: string;
+  summary: string;
+  steps: { kicker: string; title: string }[];
+}) {
+  const active = useActiveStep(steps.length);
+  const wideLast = steps.length % 2 === 1;
+  return (
+    <div>
+      <p className="text-[11px] uppercase tracking-[0.2em] text-mint-dim dark:text-mint font-semibold">
+        {kicker}
+      </p>
+      <p className="mt-1 text-sm text-mist">{summary}</p>
+      <div
+        className={`mt-4 grid grid-cols-2 gap-3 ${
+          steps.length > 4 ? "md:grid-cols-5" : "md:grid-cols-4"
+        }`}
+      >
+        {steps.map((step, index) => (
+          <FlowStep
+            key={step.title}
+            kicker={step.kicker}
+            title={step.title}
+            active={index === active}
+            wide={wideLast && index === steps.length - 1}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function Architecture() {
   return (
     <div className="space-y-8">
-      <div>
-        <p className="text-[11px] uppercase tracking-[0.2em] text-mint-dim dark:text-mint font-semibold">
-          Runtime
-        </p>
-        <p className="mt-1 text-sm text-mist">
-          Clients to gateway to services. Models sit on the queue, not in every
-          controller.
-        </p>
-        <div className="mt-4 grid grid-cols-2 items-stretch gap-3 md:grid-cols-4">
-          <FlowBox kicker="Clients" title="Web / Mobile" />
-          <FlowBox kicker="Edge" title="Gateway / BFF" />
-          <div className="grid gap-2">
-            <FlowBox kicker="Identity" title="IAM" />
-            <FlowBox kicker="Core" title="Domain services" />
-            <FlowBox kicker="Workers" title="Jobs / notify / LLM" accent />
-          </div>
-          <FlowBox kicker="Data" title="SQL / Document" accent />
-        </div>
-      </div>
-      <div>
-        <p className="text-[11px] uppercase tracking-[0.2em] text-mint-dim dark:text-mint font-semibold">
-          Delivery
-        </p>
-        <p className="mt-1 text-sm text-mist">
-          PR checks, then promote. Recette before prod. Secrets stay out of git.
-        </p>
-        <div className="mt-4 grid grid-cols-2 md:grid-cols-5 gap-3">
-          <FlowBox kicker="PR" title="lint / tests" />
-          <FlowBox kicker="CI" title="E2E / build" />
-          <FlowBox kicker="Image" title="Docker" />
-          <FlowBox kicker="Recette" title="gated promote" />
-          <FlowBox kicker="Prod" title="web / API / mobile" accent />
-        </div>
-      </div>
+      <FlowLane
+        kicker="Services"
+        summary="REST stays layered. PostgreSQL and MongoDB sit behind the service, and queues carry work that should not block the response."
+        steps={[
+          { kicker: "Clients", title: "Web / mobile" },
+          { kicker: "API", title: "NestJS" },
+          { kicker: "Core", title: "Domain services" },
+          { kicker: "Data", title: "SQL / document" },
+        ]}
+      />
+      <FlowLane
+        kicker="Realtime"
+        summary="Voice and live tracking stay on the socket. Tools are validated before they run, and a draft stops for the person's decision."
+        steps={[
+          { kicker: "Stream", title: "WebSocket" },
+          { kicker: "Check", title: "Validated tools" },
+          { kicker: "Hold", title: "Uncertain cases" },
+          { kicker: "Decide", title: "Person reviews" },
+        ]}
+      />
+      <FlowLane
+        kicker="Delivery"
+        summary="PR checks, then promote. Recette before prod. The voice agent can be tested offline, with no API key."
+        steps={[
+          { kicker: "PR", title: "lint / tests" },
+          { kicker: "CI", title: "E2E / build" },
+          { kicker: "Image", title: "Docker" },
+          { kicker: "Recette", title: "gated promote" },
+          { kicker: "Prod", title: "API / mobile" },
+        ]}
+      />
     </div>
   );
 }
@@ -377,21 +447,28 @@ export default function PortfolioDevX() {
             <div className="absolute left-0 top-6 bottom-6 w-1 rounded-full bg-mint hidden md:block" />
             <div className="order-2 flex min-w-0 flex-col justify-center md:order-1 md:pl-4">
               <p className="text-[11px] uppercase tracking-[0.22em] text-mint-dim dark:text-mint font-semibold">
-                {data.title} · NestJS · 2 years
-              </p>
-              <h1 className="mt-2 text-[1.7rem] font-extrabold leading-tight sm:text-3xl md:text-5xl">
                 {data.name}
+              </p>
+              <h1 className="mt-2 text-2xl font-extrabold leading-tight sm:text-3xl md:text-4xl">
+                {data.headline}
               </h1>
               <p className="mt-3 text-mist max-w-prose">{data.tagline}</p>
               <p className="mt-2 text-sm text-mist inline-flex items-center gap-1">
                 <MapPin size={14} /> {data.location} · {data.availability}
               </p>
-              <p className="mt-4 hidden max-w-2xl text-ink/80 dark:text-paper/80 md:block">
+              <p className="mt-4 max-w-2xl text-ink/80 dark:text-paper/80">
                 {data.profile}
               </p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {data.languages.map((lang) => (
+                  <Pill key={lang.label}>
+                    {lang.label} · {lang.level}
+                  </Pill>
+                ))}
+              </div>
 
               <div className="mt-5 flex flex-wrap gap-2">
-                {["REST APIs", "Microservices", "Real-time", "LLM integrations"].map(
+                {["Backend services", "Real-time AI", "WebSockets", "Python"].map(
                   (chip) => (
                     <Pill key={chip}>{chip}</Pill>
                   )
@@ -433,7 +510,7 @@ export default function PortfolioDevX() {
               </div>
             </div>
           </motion.section>
-          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {data.metrics.map((metric) => (
               <div
                 key={metric.label}
@@ -450,131 +527,6 @@ export default function PortfolioDevX() {
       </header>
 
       <main className="mx-auto max-w-6xl space-y-10 px-4 py-10 pb-28 md:py-12 md:pb-12">
-        <motion.section
-          id="about"
-          variants={fade}
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true }}
-          className="scroll-mt-20 rounded-3xl border border-line bg-white p-5 md:p-8 dark:bg-card"
-        >
-          <h2 className="text-xl md:text-2xl font-bold mb-2">About</h2>
-          <p className="text-ink/80 dark:text-paper/80 max-w-3xl">
-            {data.profile}
-          </p>
-          <p className="mt-4 text-sm text-mist">
-            {data.lookingFor} {data.availability}.
-          </p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {data.languages.map((lang) => (
-              <Pill key={lang.label}>
-                {lang.label} · {lang.level}
-              </Pill>
-            ))}
-          </div>
-        </motion.section>
-
-        <motion.section
-          id="craft"
-          variants={fade}
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true }}
-          className="scroll-mt-20 space-y-6"
-        >
-          <div className="rounded-3xl border border-line bg-white p-6 md:p-8 dark:bg-card">
-            <h2 className="text-xl md:text-2xl font-bold mb-6">
-              How I design software
-            </h2>
-            <Architecture />
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-6">
-            <div className="rounded-3xl border border-line bg-white p-6 dark:bg-card">
-              <h3 className="font-semibold text-lg">Interface</h3>
-              <p className="mt-2 text-sm text-mist">
-                UI is a system: tokens, composition, states, not a pile of
-                screens.
-              </p>
-              <ul className="mt-4 space-y-2 text-sm text-ink/80 dark:text-paper/80">
-                <li>Design system across web and mobile</li>
-                <li>Small presentational pieces assembled into features</li>
-                <li>Data and side effects stay out of visual components</li>
-                <li>Loading, empty, error, success are designed, not leftover</li>
-                <li>Motion for feedback and hierarchy, never decoration</li>
-              </ul>
-            </div>
-            <div className="rounded-3xl border border-line bg-white p-6 dark:bg-card">
-              <h3 className="font-semibold text-lg">Platform</h3>
-              <p className="mt-2 text-sm text-mist">
-                The backend should stay readable after the product ships.
-              </p>
-              <ul className="mt-4 space-y-2 text-sm text-ink/80 dark:text-paper/80">
-                <li>Controller → application → domain → persistence</li>
-                <li>One gateway; services stay internal</li>
-                <li>IAM is its own context</li>
-                <li>Queues for jobs, notifications, and model calls</li>
-                <li>CI on PR, image, recette, then prod. Not laptop-to-prod.</li>
-                <li>LLM as a worker: auth at the edge, timeouts, fallbacks</li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-6">
-            {data.skillGroups.map((group) => (
-              <div
-                key={group.title}
-                className="rounded-3xl border border-line bg-white p-6 dark:bg-card"
-              >
-                <h3 className="font-semibold text-lg mb-3">{group.title}</h3>
-                <div className="flex flex-wrap gap-2">
-                  {group.skills.map((skill) => (
-                    <Pill key={skill}>{skill}</Pill>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </motion.section>
-
-        <motion.section
-          id="work"
-          variants={fade}
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true }}
-          className="scroll-mt-20"
-        >
-          <h2 className="mb-2 text-xl font-bold md:text-2xl">Projects</h2>
-          <p className="mb-6 text-sm text-mist">
-            Public repos and a live demo first. Click through, don&apos;t take
-            my word for it.
-          </p>
-          <div className="grid gap-6 md:grid-cols-2">
-            {data.projects
-              .filter((project) => project.featured)
-              .map((project) => (
-                <ProjectCard key={project.name} project={project} />
-              ))}
-          </div>
-          {data.projects.some((project) => !project.featured) && (
-            <>
-              <h3 className="mb-4 mt-10 text-lg font-semibold">Also built</h3>
-              <div className="grid gap-4 md:grid-cols-2">
-                {data.projects
-                  .filter((project) => !project.featured)
-                  .map((project) => (
-                    <ProjectCard
-                      key={project.name}
-                      project={project}
-                      compact
-                    />
-                  ))}
-              </div>
-            </>
-          )}
-        </motion.section>
-
         <motion.section
           id="experience"
           variants={fade}
@@ -605,6 +557,115 @@ export default function PortfolioDevX() {
                     <li key={bullet}>{bullet}</li>
                   ))}
                 </ul>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {exp.stack.map((tech) => (
+                    <Pill key={tech}>{tech}</Pill>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </motion.section>
+
+        <motion.section
+          id="work"
+          variants={fade}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true }}
+          className="scroll-mt-20"
+        >
+          <h2 className="mb-2 text-xl font-bold md:text-2xl">Selected Work</h2>
+          <p className="mb-6 text-sm text-mist">
+            Public repos and a live demo first. Click through, don&apos;t take
+            my word for it.
+          </p>
+          <div className="grid gap-6 md:grid-cols-2">
+            {data.projects
+              .filter((project) => project.featured)
+              .map((project) => (
+                <ProjectCard key={project.name} project={project} />
+              ))}
+          </div>
+          {data.projects.some((project) => !project.featured) && (
+            <>
+              <h3 className="mb-4 mt-10 text-lg font-semibold">Also built</h3>
+              <div className="grid gap-4 md:grid-cols-2">
+                {data.projects
+                  .filter((project) => !project.featured)
+                  .map((project) => (
+                    <ProjectCard
+                      key={project.name}
+                      project={project}
+                      compact
+                    />
+                  ))}
+              </div>
+            </>
+          )}
+        </motion.section>
+
+        <motion.section
+          id="craft"
+          variants={fade}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true }}
+          className="scroll-mt-20 space-y-6"
+        >
+          <div className="rounded-3xl border border-line bg-white p-6 md:p-8 dark:bg-card">
+            <h2 className="text-xl md:text-2xl font-bold">
+              How I design software
+            </h2>
+            <p className="mb-6 mt-2 max-w-2xl text-sm text-mist">
+              Backend services first, then the real-time path. Models and map
+              providers stay behind a checked boundary.
+            </p>
+            <Architecture />
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-6">
+            <div className="rounded-3xl border border-line bg-white p-6 dark:bg-card">
+              <h3 className="font-semibold text-lg">Realtime</h3>
+              <p className="mt-2 text-sm text-mist">
+                Live systems stay on the socket, with a boundary around tools
+                and providers.
+              </p>
+              <ul className="mt-4 space-y-2 text-sm text-ink/80 dark:text-paper/80">
+                <li>WebSocket audio and live positions, not a batch later</li>
+                <li>Appointment tools validated before they run</li>
+                <li>Routing falls back when the provider fails</li>
+                <li>Offline end-to-end tests when there is no API key</li>
+                <li>A résumé draft is checked, then the person decides</li>
+              </ul>
+            </div>
+            <div className="rounded-3xl border border-line bg-white p-6 dark:bg-card">
+              <h3 className="font-semibold text-lg">Platform</h3>
+              <p className="mt-2 text-sm text-mist">
+                The backend should stay readable after the product ships.
+              </p>
+              <ul className="mt-4 space-y-2 text-sm text-ink/80 dark:text-paper/80">
+                <li>Controller → application → domain → persistence</li>
+                <li>PostgreSQL and MongoDB stay behind the service</li>
+                <li>Queues for jobs that should not block the response</li>
+                <li>Jest on the change, GitHub Actions on the pull request</li>
+                <li>Image, recette, then prod. Not laptop-to-prod.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-6">
+            {data.skillGroups.map((group) => (
+              <div
+                key={group.title}
+                className="rounded-3xl border border-line bg-white p-6 dark:bg-card"
+              >
+                <h3 className="font-semibold text-lg mb-3">{group.title}</h3>
+                <div className="flex flex-wrap gap-2">
+                  {group.skills.map((skill) => (
+                    <Pill key={skill}>{skill}</Pill>
+                  ))}
+                </div>
               </div>
             ))}
           </div>
@@ -635,6 +696,12 @@ export default function PortfolioDevX() {
               </div>
             ))}
           </div>
+          <h3 className="mb-3 mt-6 text-sm font-semibold">Activities</h3>
+          <div className="flex flex-wrap gap-2">
+            {data.community.map((item) => (
+              <Pill key={item}>{item}</Pill>
+            ))}
+          </div>
         </motion.section>
 
         <motion.section
@@ -649,6 +716,9 @@ export default function PortfolioDevX() {
             <div className="min-w-0">
               <h2 className="text-xl font-bold md:text-2xl">Get in touch</h2>
               <p className="mt-1 text-mist">{data.lookingFor}</p>
+              <p className="mt-1 text-sm text-mist">
+                {data.location} · {data.availability}
+              </p>
               <div className="mt-3 text-sm">
                 <a
                   className="break-all underline decoration-mint hover:text-mint-dim dark:hover:text-mint"
@@ -693,12 +763,12 @@ export default function PortfolioDevX() {
       </main>
 
       <footer className="mx-auto max-w-6xl border-t border-line px-4 py-8 pb-28 text-xs text-mist md:pb-8">
-        © {new Date().getFullYear()} {data.name}. Looking for a backend role in
-        Europe.
+        © {new Date().getFullYear()} {data.name}. {data.lookingFor}{" "}
+        {data.availability}.
       </footer>
 
       <div className="fixed inset-x-0 bottom-0 z-50 border-t border-line bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur dark:bg-ink/90 md:hidden">
-        <div className="grid grid-cols-6 px-1 pt-1">
+        <div className="grid grid-cols-5 px-1 pt-1">
           {MOBILE_NAV.map(({ id, label: navLabel, Icon }) => (
             <button
               key={id}

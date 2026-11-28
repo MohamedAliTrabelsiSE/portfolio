@@ -4,6 +4,7 @@ export type Experience = {
   period: string
   location: string
   bullets: string[]
+  stack: string[]
 }
 
 export type Project = {
@@ -18,6 +19,7 @@ export type Project = {
   demoLabel?: string
   demoComingSoon?: boolean
   image?: string
+  imageFit?: "cover" | "contain"
   featured?: boolean
 }
 
@@ -28,9 +30,9 @@ export type SkillGroup = {
 
 export const portfolioData = {
   name: "Mohamed Ali Trabelsi",
-  title: "Backend Engineer",
+  headline: "Software Engineer | Backend & AI Systems",
   tagline:
-    "I build REST APIs and services on PostgreSQL and MongoDB for web and mobile products.",
+    "I build backend services and real-time AI systems. At IT Strategix, I helped reduce API response times by 35%. My open-source work includes a streaming voice agent and a Python job-search assistant.",
   location: "Tunis, Tunisia",
   email: "trabelsi.mohamedali.dev@gmail.com",
   phone: "+216 28 751 504",
@@ -40,13 +42,13 @@ export const portfolioData = {
   },
 
   profile:
-    "Backend engineer with two years in industry, working mostly in TypeScript and NestJS. I build REST APIs and services on PostgreSQL and MongoDB for web and mobile products. I have also worked with RabbitMQ microservices, real-time features and LLM integrations.",
+    "Software engineer with two years of industry experience building backend services for web and mobile products with TypeScript, NestJS, PostgreSQL, and MongoDB. Contributed to production deployments and helped reduce API response times by 35% at IT Strategix. Built open-source projects involving real-time voice streaming, validated LLM tool calls, and Python workflow automation.",
 
-  lookingFor: "Looking for a backend role in Europe.",
-  availability: "Open to relocate in Europe · remote",
+  lookingFor:
+    "Looking for Backend Engineer and Software Engineer — AI Systems roles.",
+  availability: "Open to relocation in Europe and remote work",
   metrics: [
     { value: "35%", label: "faster APIs at IT Strategix" },
-    { value: "2–3", label: "tickets a day, two-person backend" },
     { value: "CI + e2e", label: "voice agent runs without an API key" },
   ],
 
@@ -57,12 +59,24 @@ export const portfolioData = {
       period: "Sep 2024 – present",
       location: "Tunis, Tunisia",
       bullets: [
-        "Build and maintain REST APIs and backend services in NestJS and TypeScript for web and mobile products, on PostgreSQL and MongoDB.",
-        "Cut API response times by 35%.",
-        "One of two backend engineers on the team, with the team lead. I deliver 2–3 tickets a day, depending on complexity, in 2–3 week sprints.",
-        "Take part in architecture decisions and production deployments across several client projects (details confidential).",
-        "Write Jest tests and maintain CI/CD pipelines in GitHub Actions.",
+        "Cut API response times by 35% on the REST APIs and backend services I build and maintain in NestJS and TypeScript for web and mobile products, on PostgreSQL and MongoDB.",
+        "Take part in architecture decisions across several client projects, as one of two backend engineers on the team, with the team lead.",
+        "Take part in production deployments across several client projects (details confidential).",
+        "Write Jest tests for the backend services and APIs.",
+        "Maintain CI/CD pipelines in GitHub Actions.",
+        "Work in 2–3 week sprints with cross-functional teams to pin down requirements for new features.",
         "Build features on the React Native (Expo) apps that use these APIs.",
+      ],
+      stack: [
+        "NestJS",
+        "TypeScript",
+        "PostgreSQL",
+        "MongoDB",
+        "React Native",
+        "Expo",
+        "Python",
+        "Jest",
+        "GitHub Actions",
       ],
     },
     {
@@ -74,6 +88,7 @@ export const portfolioData = {
         "Built backend services and responsive interfaces for an online teaching platform, including real-time student monitoring.",
         "Worked on backend scalability and frontend performance of an educational platform, and added AI-powered recommendations.",
       ],
+      stack: ["Node.js", "Express", "React", "MongoDB", "REST APIs"],
     },
     {
       role: "End-of-Studies Intern",
@@ -84,6 +99,7 @@ export const portfolioData = {
         "Built a task-tracking web application with Spring Boot, Angular and PostgreSQL.",
         "Wrote the REST APIs and the user management module used by internal teams.",
       ],
+      stack: ["Java", "Spring Boot", "Angular", "PostgreSQL"],
     },
   ] satisfies Experience[],
 
@@ -96,7 +112,7 @@ export const portfolioData = {
     },
     {
       school: "Faculty of Sciences of Tunis (FST)",
-      degree: "Bachelor Degree in Computer Science",
+      degree: "Bachelor's Degree in Computer Science",
       period: "2020 – 2023",
       location: "Tunis, Tunisia",
     },
@@ -104,7 +120,7 @@ export const portfolioData = {
 
   projects: [
     {
-      name: "Realtime voice agent",
+      name: "Realtime Voice Agent",
       summary: "AI voice receptionist. Speech-to-speech booking over WebSocket.",
       description:
         "NestJS backend that streams microphone audio to the OpenAI Realtime API. The model books, finds, and cancels appointments through typed tools. Mock mode runs the full stack offline without an API key.",
@@ -121,13 +137,30 @@ export const portfolioData = {
         "Docker",
       ],
       highlights: [
-        "Low-latency speech-to-speech loop with barge-in",
-        "Function calling with Zod schemas and structured errors",
-        "Session tokens, browser test lab, CI, and e2e tests",
+        "WebSocket audio streaming with barge-in, to and from the realtime model",
+        "Appointment tools validated with Zod, with structured errors returned to the model",
+        "Session tokens, a browser test lab, CI, and offline end-to-end tests with no API key",
       ],
     },
     {
-      name: "Delivery route tracker",
+      name: "Job Search Agency",
+      summary:
+        "Local Python workflow for public job boards. You decide whether to apply.",
+      description:
+        "A deterministic Python workflow with coding-assistant integration. It collects jobs from public Ashby, Lever, and Greenhouse boards, explains eligibility and skill gaps, flags uncertain cases, and checks résumé drafts against confirmed candidate facts. The user makes the final application decision.",
+      featured: true,
+      url: "https://github.com/MohamedAliTrabelsiSE/job-search-agency",
+      image: "/projects/job-search-cover.png",
+      imageFit: "contain",
+      stack: ["Python", "SQLite", "Public ATS APIs", "GitHub Actions"],
+      highlights: [
+        "Collects openings from public Ashby, Lever, and Greenhouse boards",
+        "Explains eligibility and skill gaps, and flags uncertain cases",
+        "Checks résumé drafts against confirmed facts before you decide",
+      ],
+    },
+    {
+      name: "Delivery Route Tracker",
       summary: "Courier map on a phone with live tracking and no Google Maps key.",
       description:
         "Expo app and NestJS API for a driver tour and a customer tracking code. Routing and geocoding use OSRM and Nominatim on OpenStreetMap. A WebSocket stream moves the driver, updates the ETA, and redraws the road still left.",
@@ -144,13 +177,13 @@ export const portfolioData = {
         "OpenStreetMap",
       ],
       highlights: [
-        "Live tracking with ETA, geofences, and turn-by-turn",
-        "Route optimize, reverse, and recalculate on the driver tour",
-        "Shared geo package, mock providers, and Playwright e2e",
+        "Live WebSocket updates for position, ETA, geofences, and the road still left",
+        "OSRM routing falls back to straight lines when a request fails",
+        "Shared geo package, mock providers, and Playwright end-to-end tests",
       ],
     },
     {
-      featured: true,
+      featured: false,
       name: "Smart delivery mobile app (CONFIRMIA)",
       demoComingSoon: true,
       summary: "Capstone, pre-production, confidential. Logistics app with three roles, live tracking and an AI voice assistant.",
@@ -174,7 +207,7 @@ export const portfolioData = {
       ],
     },
     {
-      featured: true,
+      featured: false,
       name: "GoTogether",
       summary: "Group travel planner. Groups, trips, expenses, chat, and a community feed.",
       description:
@@ -232,17 +265,37 @@ export const portfolioData = {
 
   skillGroups: [
     {
+      title: "Programming languages",
+      skills: ["TypeScript", "JavaScript", "Java", "Python"],
+    },
+    {
       title: "Backend",
       skills: [
-        "TypeScript",
         "NestJS",
         "Node.js",
         "Express",
+        "Spring Boot",
         "REST APIs",
         "Microservices",
         "RabbitMQ",
         "WebSocket",
+        "Socket.io",
         "JWT",
+      ],
+    },
+    {
+      title: "Databases",
+      skills: ["PostgreSQL", "MongoDB", "SQLite", "Supabase"],
+    },
+    {
+      title: "AI",
+      skills: [
+        "OpenAI Realtime API",
+        "Function calling",
+        "LLaMA",
+        "Gemini",
+        "Mistral",
+        "Prompt engineering",
       ],
     },
     {
@@ -254,36 +307,37 @@ export const portfolioData = {
         "Next.js",
         "Tailwind CSS",
         "Angular",
+        "Swift",
       ],
     },
     {
-      title: "Data",
-      skills: ["PostgreSQL", "MongoDB", "Supabase"],
-    },
-    {
-      title: "DevOps and testing",
+      title: "DevOps",
       skills: [
         "Docker",
         "GitHub Actions",
         "CI/CD",
         "DigitalOcean",
         "Vercel",
-        "Jest",
-        "Playwright",
+        "Firebase",
+        "Git",
       ],
+    },
+    {
+      title: "Testing",
+      skills: ["Jest", "Playwright", "Python unittest"],
     },
   ] satisfies SkillGroup[],
 
   languages: [
     { label: "Arabic", level: "Native" },
-    { label: "English", level: "C1, professional working proficiency" },
-    { label: "French", level: "B2, professional working proficiency" },
+    { label: "English", level: "C1" },
+    { label: "French", level: "B2" },
   ],
 
   community: [
     "Tunisian Red Crescent",
-    "Engineers Spark FST",
     "IEEE Student Branch, FST",
+    "Engineers Spark, FST",
     "Hult Prize, ESSEC Tunis",
   ],
 }
